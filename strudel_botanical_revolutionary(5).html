@@ -1,0 +1,1117 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700&display=swap');
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { height: 100%; overflow: hidden; }
+body {
+  background: #000;
+  font-family: 'SF Mono', Monaco, Menlo, Consolas, monospace;
+  font-size: 13px;
+  line-height: 1.4;
+  color: #c9d1d9;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 15px;
+  gap: 25px;
+}
+#glassContainer {
+  background: rgba(128, 128, 128, 0.25);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border-radius: 24px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  width: 800px;
+  height: 450px;
+  overflow: hidden;
+  position: relative;
+  flex-shrink: 0;
+}
+
+#header { display: none; }
+#codeContainer {
+  height: calc(100% - 120px);
+  overflow: hidden;
+  padding: 4px 0;
+  padding-top: 80px;
+}
+#codeInner {
+  transition: transform 0.1s ease-out;
+}
+.line { display: flex; min-height: 18px; padding: 0 12px; }
+.ln { color: #58a6ff; min-width: 24px; text-align: right; padding-right: 12px; user-select: none; font-size: 12px; }
+.cd { color: #7dd3fc; white-space: pre; font-size: 13px; display: inline; }
+.cd.flash { background: rgba(125,211,252,0.4); }
+.cmt { color: #8b949e !important; }
+.hl {
+  border: 1px solid #58a6ff;
+  background: rgba(56,139,253,0.15);
+  padding: 0 2px;
+  margin: 0 1px;
+  display: inline;
+}
+.hl.off {
+  border-color: transparent;
+  background: transparent;
+}
+.cursor {
+  display: inline-block;
+  width: 2px;
+  height: 14px;
+  background: #58a6ff;
+  vertical-align: middle;
+  animation: cursorBlink 0.53s step-end infinite;
+  margin-left: 1px;
+}
+@keyframes cursorBlink { 0%,50%{opacity:1} 51%,100%{opacity:0} }
+.slider {
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+  margin: 0 4px;
+}
+.slider-track {
+  width: 55px; height: 4px;
+  background: #30363d;
+  border-radius: 2px;
+  position: relative;
+}
+.slider-fill {
+  position: absolute;
+  left: 0; top: 0; height: 100%;
+  background: linear-gradient(90deg, #1f6feb, #58a6ff);
+  border-radius: 2px;
+}
+.slider-thumb {
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 10px; height: 10px;
+  background: #58a6ff;
+  border-radius: 50%;
+  border: 2px solid transparent;
+}
+.mini-pc-wrap {
+  position: relative;
+  margin: 2px 0 2px 36px;
+  width: 300px;
+  height: 24px;
+}
+.mini-pc {
+  display: grid;
+  grid-template-columns: repeat(44, 6px);
+  grid-template-rows: repeat(2, 10px);
+  gap: 1px;
+  width: 300px;
+  height: 24px;
+}
+.mini-pc .c { background: #3d444d; }
+.mini-pc .c.on { background: #7dd3fc; }
+.mini-pc-playhead {
+  position: absolute;
+  top: 0;
+  width: 2px;
+  height: 100%;
+  background: #000;
+}
+.bar-pc {
+  display: flex;
+  align-items: flex-end;
+  height: 16px;
+  gap: 1px;
+  margin: 2px 0 2px 36px;
+}
+.bar-pc .b { width: 4px; background: #7dd3fc; }
+#bigPC {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 90px;
+  background: transparent;
+  display: flex;
+  align-items: stretch;
+  padding: 6px 0;
+  gap: 2px;
+  border-radius: 0 0 24px 24px;
+  overflow: hidden;
+}
+#bigPC .bar {
+  background: #7dd3fc;
+  flex-shrink: 0;
+  transition: width 0.1s ease;
+}
+#bigPC #playhead {
+  position: absolute;
+  width: 2px;
+  height: 100%;
+  background: #000;
+  top: 0;
+}
+
+/* ====================================
+   BOTANICAL GENESIS SYSTEM
+   ==================================== */
+#botanicalSystem {
+  width: 520px;
+  height: 580px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  background: #000;
+  border: 1px solid rgba(50, 180, 170, 0.3);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+#genomePanel {
+  height: 90px;
+  background: linear-gradient(180deg, rgba(8, 20, 25, 0.98) 0%, rgba(4, 12, 16, 0.95) 100%);
+  border-bottom: 1px solid rgba(50, 180, 170, 0.2);
+  padding: 8px 12px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr) 160px;
+  gap: 8px;
+}
+
+.genome-metric {
+  display: flex;
+  flex-direction: column;
+  background: rgba(20, 50, 60, 0.3);
+  border: 1px solid rgba(50, 180, 170, 0.15);
+  border-radius: 4px;
+  padding: 5px 7px;
+}
+
+.metric-label {
+  font-size: 7px;
+  color: rgba(100, 200, 190, 0.5);
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  font-family: 'SF Mono', monospace;
+}
+
+.metric-value {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 15px;
+  font-weight: 500;
+  color: rgba(120, 230, 220, 0.95);
+  margin-top: 2px;
+}
+
+.metric-bar {
+  height: 3px;
+  background: rgba(30, 70, 80, 0.5);
+  border-radius: 1.5px;
+  margin-top: 4px;
+  overflow: hidden;
+}
+
+.metric-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #1a6060, #40c0b0);
+  border-radius: 1.5px;
+  transition: width 0.12s ease-out;
+}
+
+#genomeInfo {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  border-left: 1px solid rgba(50, 180, 170, 0.15);
+  padding-left: 10px;
+}
+
+#genomeHash {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 8px;
+  font-weight: 400;
+  color: rgba(180, 140, 220, 0.85);
+  letter-spacing: 0.5px;
+  word-break: break-all;
+  line-height: 1.2;
+}
+
+#speciesCode {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 10px;
+  color: rgba(100, 220, 200, 0.9);
+  letter-spacing: 1px;
+}
+
+#morphType {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 9px;
+  color: rgba(255, 180, 100, 0.9);
+  letter-spacing: 0.5px;
+  margin-top: 2px;
+}
+
+#parameterGrid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 2px;
+  margin-top: 4px;
+}
+
+.param-cell {
+  height: 6px;
+  background: rgba(50, 150, 150, 0.3);
+  border-radius: 1px;
+  transition: background 0.15s;
+}
+
+#flowerCanvas {
+  flex: 1;
+  background: #000;
+}
+
+#statusBar {
+  height: 28px;
+  background: rgba(8, 18, 22, 0.95);
+  border-top: 1px solid rgba(50, 180, 170, 0.15);
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+  gap: 15px;
+}
+
+.status-item {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.status-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #40b0a0;
+  animation: statusPulse 1.2s ease-in-out infinite;
+}
+
+@keyframes statusPulse {
+  0%, 100% { opacity: 0.3; transform: scale(0.9); }
+  50% { opacity: 1; transform: scale(1); }
+}
+
+.status-label {
+  font-size: 8px;
+  color: rgba(100, 170, 165, 0.6);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.status-value {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 9px;
+  color: rgba(140, 220, 210, 0.9);
+}
+
+#historyWave {
+  flex: 1;
+  height: 16px;
+  display: flex;
+  align-items: flex-end;
+  gap: 1px;
+  overflow: hidden;
+}
+
+.wave-bar {
+  width: 2px;
+  background: rgba(70, 180, 170, 0.5);
+  transition: height 0.08s;
+}
+</style>
+</head>
+<body>
+
+<div id="glassContainer">
+<div id="header">
+  <div class="icon"></div>
+  <span>strudel</span>
+  <span class="repl">REPL</span>
+</div>
+<div id="codeContainer"><div id="codeInner"></div></div>
+<div id="bigPC"><div id="playhead"></div></div>
+</div>
+
+<!-- BOTANICAL GENESIS SYSTEM -->
+<div id="botanicalSystem">
+  <div id="genomePanel">
+    <div class="genome-metric">
+      <div class="metric-label">Velocity</div>
+      <div class="metric-value" id="mVelocity">0.00</div>
+      <div class="metric-bar"><div class="metric-fill" id="fVelocity"></div></div>
+    </div>
+    <div class="genome-metric">
+      <div class="metric-label">Entropy</div>
+      <div class="metric-value" id="mEntropy">0.00</div>
+      <div class="metric-bar"><div class="metric-fill" id="fEntropy"></div></div>
+    </div>
+    <div class="genome-metric">
+      <div class="metric-label">Complexity</div>
+      <div class="metric-value" id="mComplexity">0.00</div>
+      <div class="metric-bar"><div class="metric-fill" id="fComplexity"></div></div>
+    </div>
+    <div class="genome-metric">
+      <div class="metric-label">Variance</div>
+      <div class="metric-value" id="mVariance">0.00</div>
+      <div class="metric-bar"><div class="metric-fill" id="fVariance"></div></div>
+    </div>
+    <div id="genomeInfo">
+      <div>
+        <div class="metric-label">Genome</div>
+        <div id="genomeHash">0x0000000000000000</div>
+      </div>
+      <div>
+        <div class="metric-label">Specimen</div>
+        <div id="speciesCode">GEN-000000</div>
+        <div id="morphType">RADIAL</div>
+      </div>
+      <div id="parameterGrid"></div>
+    </div>
+  </div>
+  
+  <canvas id="flowerCanvas"></canvas>
+  
+  <div id="statusBar">
+    <div class="status-item">
+      <div class="status-dot"></div>
+      <span class="status-label">Genesis</span>
+      <span class="status-value" id="statusGen">ACTIVE</span>
+    </div>
+    <div class="status-item">
+      <span class="status-label">Particles</span>
+      <span class="status-value" id="statusElements">0</span>
+    </div>
+    <div id="historyWave"></div>
+  </div>
+</div>
+</div>
+<audio id="audio"></audio>
+
+<script>
+// ============================================
+// STRUDEL CODE VISUALIZATION
+// ============================================
+
+var LINES = [
+  {n:1, t:'// Strudel REPL - Live Coding Environment'},
+  {n:2, t:''},
+  {n:3, t:'s("bd sd bd sd")'},
+  {n:4, t:'  .bank("RolandTR808")'},
+  {n:5, t:'  .speed(', t2:')', slider:true},
+  {n:6, t:'  .room(0.5)'},
+  {n:7, t:'  .gain(0.8)'},
+  {n:8, t:''},
+  {n:9, t:'note("c3 eb3 g3 bb3")'},
+  {n:10, t:'  .sound("sawtooth")'},
+  {n:11, t:'  .cutoff(', t2:')', slider:true},
+  {n:12, t:'  .resonance(15)'},
+  {n:13, t:''},
+  {n:14, t:'// Botanical Genesis Active'},
+  {n:15, t:'// Interaction shapes morphology'},
+];
+
+var TIMELINE = [
+  [0.00, 66, 2000, 0, 8, {}, null, null, false, ''],
+  [2.00, 66, 2200, 0, 8, {}, null, null, false, ''],
+  [4.00, 66, 2400, 0, 8, {}, null, null, false, ''],
+  [6.00, 66, 2600, 0, 8, {}, null, null, false, ''],
+  [8.00, 66, 2800, 0, 8, {}, null, null, false, ''],
+  [10.00, 66, 3000, 0, 8, {}, null, null, false, ''],
+  [12.00, 66, 2800, 0, 8, {}, null, null, false, ''],
+  [14.00, 66, 2600, 0, 8, {}, null, null, false, ''],
+  [16.00, 66, 2400, 0, 8, {}, null, null, false, ''],
+];
+
+var state = { topLine:66, energy:2996.8, beat:0, striate:2, comments:{}, cursor:null, striateText:null, flash:false, dynExtra:'' };
+var audioBPM = 140;
+
+var codeInner = document.getElementById('codeInner');
+var bigPC = document.getElementById('bigPC');
+var playhead = document.getElementById('playhead');
+var audio = document.getElementById('audio');
+var running = false;
+var barElements = [];
+
+for(var i=0;i<180;i++){
+  var b=document.createElement('div');
+  b.className='bar';
+  b.style.width = (6 + Math.floor(Math.random() * 14)) + 'px';
+  bigPC.appendChild(b);
+  barElements.push(b);
+}
+
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+function isHlOn(idx, time) {
+  var beatInterval = 60 / audioBPM;
+  var phase = (idx * 0.17) % 1;
+  var t = time + phase * beatInterval;
+  return Math.floor(t / (beatInterval * 0.5)) % 2 === 0;
+}
+
+function hlSpan(text, idx, time) {
+  var on = isHlOn(idx, time);
+  return '<span class="hl' + (on ? '' : ' off') + '">' + esc(text) + '</span>';
+}
+
+var hlCounter = 0;
+function renderLine(line, isCmt, hasCursor, time) {
+  var flashClass = state.flash ? ' flash' : '';
+  var h = '<div class="line"><span class="ln">'+line.n+'</span><span class="cd'+(isCmt?' cmt':'')+flashClass+'">';
+  
+  if(isCmt && line.canCmt && !line.t.startsWith('//')) h += '// ';
+  
+  if(line.slider) {
+    var pct = Math.max(0, Math.min(100, ((state.energy - 200) / 3800) * 100));
+    h += esc(line.t);
+    h += '<span class="slider"><span class="slider-track"><span class="slider-fill" style="width:'+pct+'%"></span><span class="slider-thumb" style="left:'+pct+'%"></span></span></span>';
+    h += hlSpan(state.energy.toFixed(1), hlCounter++, time) + esc(line.t2);
+    if(hasCursor) h += '<span class="cursor"></span>';
+  } else {
+    h += esc(line.t);
+    if(hasCursor) h += '<span class="cursor"></span>';
+  }
+  h += '</span></div>';
+  return h;
+}
+
+function render(time) {
+  hlCounter = 0;
+  var html = '';
+  for(var i=0; i<LINES.length; i++){
+    var line = LINES[i];
+    var isCmt = !!state.comments[line.n];
+    var hasCursor = state.cursor === line.n;
+    html += renderLine(line, isCmt, hasCursor, time);
+  }
+  codeInner.innerHTML = html;
+}
+
+function applyMoodSlider(value) {
+  var v = Math.max(0, Math.min(100, value));
+  var newEnergy = 200 + (v / 100) * 3800;
+  state.energy = newEnergy;
+  
+  if (typeof window.updateFlowerFromSlider === 'function') {
+    window.updateFlowerFromSlider(v / 100);
+  }
+}
+
+function animateBarPunchcard() {
+  barElements.forEach(function(bar) {
+    var h = 6 + Math.floor(Math.random() * 14);
+    bar.style.width = h + 'px';
+  });
+}
+
+function mainLoop() {
+  if (!running) return;
+  var time = performance.now() / 1000;
+  render(time);
+  requestAnimationFrame(mainLoop);
+}
+
+function startAudio() {
+  if (running) return;
+  running = true;
+  mainLoop();
+  setInterval(animateBarPunchcard, 100);
+}
+
+window.addEventListener('message', function(event) {
+  if (event.data === 'startStrudel') {
+    startAudio();
+  }
+  
+  if (event.data && event.data.type === 'setMoodSlider') {
+    if (!running) {
+      startAudio();
+    }
+    applyMoodSlider(event.data.value);
+  }
+});
+
+// AUTO-START on load
+document.addEventListener('DOMContentLoaded', function() {
+  startAudio();
+});
+
+// Also start immediately if DOM already loaded
+if (document.readyState !== 'loading') {
+  startAudio();
+}
+
+render(0);
+
+// ============================================
+// FINGERPRINT BOTANICAL AI
+// Each flower is a unique visual fingerprint of user interaction
+// No two users create the same flower
+// ============================================
+
+(function() {
+  const canvas = document.getElementById('flowerCanvas');
+  const ctx = canvas.getContext('2d');
+  
+  let W, H, CX, CY;
+  
+  function setupCanvas() {
+    const dpr = window.devicePixelRatio || 1;
+    const rect = canvas.getBoundingClientRect();
+    W = rect.width;
+    H = rect.height;
+    CX = W / 2;
+    CY = H / 2;
+    canvas.width = W * dpr;
+    canvas.height = H * dpr;
+    ctx.scale(dpr, dpr);
+  }
+  setupCanvas();
+  window.addEventListener('resize', setupCanvas);
+  
+  // UI elements
+  const paramGrid = document.getElementById('parameterGrid');
+  for (let i = 0; i < 18; i++) {
+    const cell = document.createElement('div');
+    cell.className = 'param-cell';
+    cell.id = 'paramCell' + i;
+    paramGrid.appendChild(cell);
+  }
+  
+  const waveContainer = document.getElementById('historyWave');
+  const waveBars = [];
+  for (let i = 0; i < 80; i++) {
+    const bar = document.createElement('div');
+    bar.className = 'wave-bar';
+    bar.style.height = '3px';
+    waveContainer.appendChild(bar);
+    waveBars.push(bar);
+  }
+  
+  // ========================================
+  // INTERACTION HISTORY - The fingerprint data
+  // ========================================
+  
+  const history = {
+    positions: [],      // Raw slider positions over time
+    velocities: [],     // Speed of movement
+    accelerations: [],  // Change in speed
+    timestamps: [],     // When each sample was taken
+    directions: [],     // 1 = up, -1 = down, 0 = still
+    maxSamples: 2000
+  };
+  
+  // Current physics state
+  let currentValue = 0.5;
+  let targetValue = 0.5;
+  let velocity = 0;
+  let lastTime = performance.now();
+  
+  // ========================================
+  // FINGERPRINT EXTRACTION
+  // Analyzes the ENTIRE history to create unique flower DNA
+  // ========================================
+  
+  function extractFingerprint() {
+    const pos = history.positions;
+    const vel = history.velocities;
+    const n = pos.length;
+    
+    if (n < 10) return null;
+    
+    // ---- STATISTICAL FEATURES ----
+    let sumPos = 0, sumVel = 0;
+    let minPos = 1, maxPos = 0;
+    let maxVel = 0;
+    
+    for (let i = 0; i < n; i++) {
+      sumPos += pos[i];
+      sumVel += Math.abs(vel[i] || 0);
+      minPos = Math.min(minPos, pos[i]);
+      maxPos = Math.max(maxPos, pos[i]);
+      maxVel = Math.max(maxVel, Math.abs(vel[i] || 0));
+    }
+    
+    const meanPos = sumPos / n;
+    const range = maxPos - minPos;
+    const meanVel = sumVel / n;
+    
+    // Variance
+    let variance = 0;
+    for (let i = 0; i < n; i++) {
+      variance += Math.pow(pos[i] - meanPos, 2);
+    }
+    variance /= n;
+    
+    // ---- PATTERN FEATURES ----
+    let dirChanges = 0;
+    let peaks = 0, valleys = 0;
+    let crossings = 0; // Times crossing 0.5
+    let lastDir = 0;
+    
+    for (let i = 1; i < n; i++) {
+      const diff = pos[i] - pos[i-1];
+      const dir = diff > 0.01 ? 1 : (diff < -0.01 ? -1 : 0);
+      
+      if (dir !== 0 && dir !== lastDir && lastDir !== 0) {
+        dirChanges++;
+        if (dir < 0) peaks++;
+        else valleys++;
+      }
+      if (dir !== 0) lastDir = dir;
+      
+      if ((pos[i-1] < 0.5 && pos[i] >= 0.5) || (pos[i-1] >= 0.5 && pos[i] < 0.5)) {
+        crossings++;
+      }
+    }
+    
+    // ---- FREQUENCY ANALYSIS ----
+    // Find dominant rhythm in the movement
+    let bestPeriod = 0;
+    let bestCorrelation = 0;
+    
+    for (let period = 5; period < Math.min(100, n / 4); period++) {
+      let correlation = 0;
+      for (let i = 0; i < n - period; i++) {
+        correlation += 1 - Math.abs(pos[i] - pos[i + period]);
+      }
+      correlation /= (n - period);
+      if (correlation > bestCorrelation) {
+        bestCorrelation = correlation;
+        bestPeriod = period;
+      }
+    }
+    
+    // ---- TIME DISTRIBUTION ----
+    let timeInLow = 0, timeInMid = 0, timeInHigh = 0;
+    for (let i = 0; i < n; i++) {
+      if (pos[i] < 0.33) timeInLow++;
+      else if (pos[i] < 0.66) timeInMid++;
+      else timeInHigh++;
+    }
+    
+    // ---- MOVEMENT STYLE ----
+    let burstCount = 0;
+    let smoothCount = 0;
+    for (let i = 0; i < vel.length; i++) {
+      if (Math.abs(vel[i]) > 0.03) burstCount++;
+      else if (Math.abs(vel[i]) < 0.005) smoothCount++;
+    }
+    
+    // ---- UNIQUE SIGNATURE ----
+    // Hash-like value from the exact sequence
+    let signature = 0;
+    for (let i = 0; i < Math.min(500, n); i++) {
+      signature += pos[i] * Math.sin(i * 0.1) * Math.cos(i * 0.07);
+      signature += (vel[i] || 0) * Math.cos(i * 0.13);
+    }
+    
+    return {
+      // Statistics
+      meanPosition: meanPos,
+      positionRange: range,
+      variance: variance,
+      meanVelocity: meanVel,
+      maxVelocity: maxVel,
+      
+      // Patterns  
+      directionChanges: dirChanges,
+      peaks: peaks,
+      valleys: valleys,
+      crossings: crossings,
+      
+      // Rhythm
+      dominantPeriod: bestPeriod,
+      rhythmStrength: bestCorrelation,
+      
+      // Distribution
+      timeInLow: timeInLow / n,
+      timeInMid: timeInMid / n,
+      timeInHigh: timeInHigh / n,
+      
+      // Style
+      burstiness: burstCount / n,
+      smoothness: smoothCount / n,
+      
+      // Unique signature
+      signature: (signature % 1 + 1) % 1,
+      
+      // Raw sample count
+      sampleCount: n
+    };
+  }
+  
+  // ========================================
+  // FLOWER DNA - Generated from fingerprint
+  // ========================================
+  
+  function generateFlowerDNA(fp) {
+    if (!fp) return null;
+    
+    // The DNA determines EVERYTHING about the flower
+    // Each value 0-1 controls a specific aspect
+    
+    return {
+      // === PETAL STRUCTURE ===
+      petalCount: 3 + Math.floor(fp.peaks * 0.5 + fp.valleys * 0.5 + fp.meanPosition * 4),
+      petalLayers: 2 + Math.floor(fp.variance * 8 + fp.positionRange * 3),
+      petalLength: 0.4 + fp.meanVelocity * 2 + fp.positionRange * 0.4,
+      petalWidth: 0.3 + fp.smoothness * 0.5 + fp.timeInMid * 0.3,
+      petalCurvature: fp.signature * 0.8 + fp.rhythmStrength * 0.2,
+      petalPointedness: fp.burstiness * 0.7 + fp.maxVelocity * 5,
+      petalOverlap: fp.timeInHigh * 0.5 + fp.meanPosition * 0.3,
+      
+      // === COLORS ===
+      // Hue based on where user spent most time
+      primaryHue: fp.timeInLow * 0.6 + fp.timeInHigh * 0.15 + fp.signature * 0.25,
+      // Secondary hue from movement style
+      secondaryHue: (fp.burstiness * 0.4 + fp.smoothness * 0.1 + fp.meanVelocity * 3 + 0.1) % 1,
+      // Accent from rhythm
+      accentHue: (fp.rhythmStrength * 0.3 + fp.dominantPeriod * 0.01 + fp.crossings * 0.02) % 1,
+      
+      saturation: 0.4 + fp.positionRange * 0.4 + fp.variance * 0.3,
+      brightness: 0.4 + fp.meanPosition * 0.3 + fp.smoothness * 0.2,
+      
+      // === VEIN STRUCTURE ===
+      veinDensity: 15 + Math.floor(fp.directionChanges * 2 + fp.sampleCount * 0.02),
+      veinCurvature: fp.rhythmStrength * 0.6 + fp.signature * 0.4,
+      veinBrightness: 0.3 + fp.meanVelocity * 2,
+      
+      // === CENTER ===
+      centerSize: 0.1 + fp.crossings * 0.01 + fp.variance * 0.15,
+      centerComplexity: Math.floor(fp.peaks + fp.valleys + fp.directionChanges * 0.3),
+      centerGlow: fp.burstiness * 0.5 + fp.maxVelocity * 3,
+      
+      // === ANIMATION ===
+      breatheSpeed: 0.5 + fp.rhythmStrength * 2,
+      breatheAmount: 0.01 + fp.variance * 0.03,
+      swayAmount: fp.meanVelocity * 0.5,
+      
+      // === UNIQUE MODIFIERS ===
+      // These create subtle variations even between similar patterns
+      mod1: (fp.signature * 7.3) % 1,
+      mod2: (fp.signature * 13.7) % 1,
+      mod3: (fp.signature * 23.1) % 1,
+      mod4: Math.sin(fp.signature * Math.PI * 17) * 0.5 + 0.5,
+      mod5: Math.cos(fp.signature * Math.PI * 31) * 0.5 + 0.5
+    };
+  }
+  
+  // ========================================
+  // RENDERING
+  // ========================================
+  
+  function hsl(h, s, l, a = 1) {
+    h = ((h % 1) + 1) % 1;
+    return `hsla(${h * 360}, ${s * 100}%, ${l * 100}%, ${a})`;
+  }
+  
+  function drawPetal(dna, layerIndex, petalIndex, totalInLayer, time) {
+    const layerRatio = layerIndex / dna.petalLayers;
+    const angle = (petalIndex / totalInLayer) * Math.PI * 2 + layerIndex * 0.2 * dna.mod1;
+    
+    // Petal dimensions based on DNA
+    const baseLen = 60 + dna.petalLength * 80;
+    const baseWid = 25 + dna.petalWidth * 50;
+    
+    const len = baseLen * (0.5 + layerRatio * 0.6) * (0.9 + dna.mod2 * 0.2);
+    const wid = baseWid * (0.4 + layerRatio * 0.7);
+    
+    // Animation
+    const breathe = 1 + Math.sin(time * dna.breatheSpeed + layerIndex + petalIndex * 0.1) * dna.breatheAmount;
+    const sway = Math.sin(time * 0.5 + petalIndex) * dna.swayAmount * 0.05;
+    
+    const finalAngle = angle + sway;
+    const finalLen = len * breathe;
+    
+    ctx.save();
+    ctx.translate(CX, CY);
+    ctx.rotate(finalAngle);
+    
+    // === PETAL SHAPE ===
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    
+    // Shape varies based on DNA
+    const pointedness = dna.petalPointedness;
+    const curve = dna.petalCurvature;
+    
+    // Top curve
+    const cp1x = finalLen * 0.3;
+    const cp1y = -wid * (0.6 + curve * 0.5);
+    const cp2x = finalLen * (0.6 + pointedness * 0.2);
+    const cp2y = -wid * (0.8 + pointedness * 0.4);
+    const tipX = finalLen * (0.9 + pointedness * 0.15);
+    const tipY = -wid * pointedness * 0.2;
+    
+    ctx.bezierCurveTo(cp1x, cp1y, cp2x, cp2y, tipX, tipY);
+    
+    // Tip
+    ctx.quadraticCurveTo(finalLen, 0, tipX, -tipY);
+    
+    // Bottom curve
+    ctx.bezierCurveTo(cp2x, -cp2y, cp1x, -cp1y, 0, 0);
+    ctx.closePath();
+    
+    // === PETAL FILL ===
+    const hue1 = dna.primaryHue + layerRatio * 0.05;
+    const hue2 = dna.secondaryHue;
+    const sat = dna.saturation * (0.8 + layerRatio * 0.3);
+    const alpha = 0.12 + layerRatio * 0.08;
+    
+    const grad = ctx.createLinearGradient(0, 0, finalLen, 0);
+    grad.addColorStop(0, hsl(hue1, sat, dna.brightness + 0.1, alpha));
+    grad.addColorStop(0.4, hsl(hue1, sat * 0.9, dna.brightness, alpha * 1.2));
+    grad.addColorStop(0.7, hsl(hue2, sat * 0.8, dna.brightness - 0.05, alpha));
+    grad.addColorStop(1, hsl(hue2, sat * 0.6, dna.brightness - 0.1, alpha * 0.5));
+    
+    ctx.fillStyle = grad;
+    ctx.fill();
+    
+    // === PETAL EDGE GLOW ===
+    ctx.strokeStyle = hsl(hue1, sat * 0.8, dna.brightness + 0.25, 0.4 + layerRatio * 0.3);
+    ctx.lineWidth = 1 + layerRatio;
+    ctx.stroke();
+    
+    // === VEINS ===
+    const veinCount = Math.floor(dna.veinDensity * (0.6 + layerRatio * 0.5));
+    ctx.strokeStyle = hsl(hue1, sat * 0.5, dna.brightness + 0.15, dna.veinBrightness * 0.3);
+    ctx.lineWidth = 0.4;
+    
+    for (let v = 0; v < veinCount; v++) {
+      const t = (v / veinCount) - 0.5;
+      const veinAngle = t * Math.PI * 0.7;
+      
+      ctx.beginPath();
+      ctx.moveTo(finalLen * 0.05, 0);
+      
+      const veinLen = finalLen * (0.75 + Math.abs(t) * 0.2);
+      const veinCurve = dna.veinCurvature * Math.sin(t * Math.PI);
+      
+      ctx.quadraticCurveTo(
+        veinLen * 0.4, Math.sin(veinAngle) * wid * 0.6 + veinCurve * 10,
+        veinLen * 0.9, Math.sin(veinAngle) * wid * 0.3
+      );
+      ctx.stroke();
+    }
+    
+    ctx.restore();
+  }
+  
+  function drawCenter(dna, time) {
+    const size = 15 + dna.centerSize * 50;
+    const complexity = dna.centerComplexity;
+    const hue = dna.accentHue;
+    const glow = dna.centerGlow;
+    
+    // Outer glow
+    const glowGrad = ctx.createRadialGradient(CX, CY, 0, CX, CY, size * 3);
+    glowGrad.addColorStop(0, hsl(hue, 0.7, 0.6, 0.5 * glow));
+    glowGrad.addColorStop(0.5, hsl(hue, 0.5, 0.4, 0.2 * glow));
+    glowGrad.addColorStop(1, 'transparent');
+    ctx.fillStyle = glowGrad;
+    ctx.beginPath();
+    ctx.arc(CX, CY, size * 3, 0, Math.PI * 2);
+    ctx.fill();
+    
+    // Center body
+    const centerGrad = ctx.createRadialGradient(CX, CY, 0, CX, CY, size);
+    centerGrad.addColorStop(0, hsl(hue, 0.8, 0.7, 0.9));
+    centerGrad.addColorStop(0.5, hsl(hue, 0.6, 0.5, 0.7));
+    centerGrad.addColorStop(1, hsl(hue, 0.5, 0.3, 0.4));
+    ctx.fillStyle = centerGrad;
+    ctx.beginPath();
+    ctx.arc(CX, CY, size, 0, Math.PI * 2);
+    ctx.fill();
+    
+    // Detail structures based on complexity
+    if (complexity > 3) {
+      const structCount = Math.min(12, complexity);
+      for (let i = 0; i < structCount; i++) {
+        const ang = (i / structCount) * Math.PI * 2 + time * 0.2;
+        const dist = size * 0.4;
+        const dotSize = 2 + dna.mod3 * 2;
+        
+        ctx.fillStyle = hsl(hue + 0.1, 0.9, 0.75, 0.8);
+        ctx.beginPath();
+        ctx.arc(
+          CX + Math.cos(ang) * dist,
+          CY + Math.sin(ang) * dist,
+          dotSize, 0, Math.PI * 2
+        );
+        ctx.fill();
+      }
+    }
+    
+    // Stamen-like structures
+    if (complexity > 5) {
+      const stamenCount = Math.min(8, Math.floor(complexity / 2));
+      for (let s = 0; s < stamenCount; s++) {
+        const ang = (s / stamenCount) * Math.PI * 2 + dna.mod4 * Math.PI;
+        const len = size * 1.5 + dna.mod5 * 20;
+        const sway = Math.sin(time * 1.5 + s) * 3;
+        
+        ctx.strokeStyle = hsl(hue + 0.05, 0.5, 0.5, 0.6);
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(CX, CY);
+        ctx.quadraticCurveTo(
+          CX + Math.cos(ang) * len * 0.5 + sway,
+          CY + Math.sin(ang) * len * 0.5,
+          CX + Math.cos(ang) * len,
+          CY + Math.sin(ang) * len * 0.7
+        );
+        ctx.stroke();
+        
+        // Anther
+        ctx.fillStyle = hsl(hue + 0.1, 0.7, 0.6, 0.9);
+        ctx.beginPath();
+        ctx.ellipse(
+          CX + Math.cos(ang) * len,
+          CY + Math.sin(ang) * len * 0.7,
+          4, 2.5, ang, 0, Math.PI * 2
+        );
+        ctx.fill();
+      }
+    }
+  }
+  
+  function render() {
+    const now = performance.now();
+    const dt = (now - lastTime) / 1000;
+    lastTime = now;
+    const time = now * 0.001;
+    
+    // Physics
+    const diff = targetValue - currentValue;
+    const accel = diff * 12 - velocity * 3;
+    velocity += accel * dt;
+    currentValue += velocity * dt;
+    
+    // Record history
+    history.positions.push(currentValue);
+    history.velocities.push(velocity);
+    history.timestamps.push(now);
+    history.directions.push(velocity > 0.01 ? 1 : (velocity < -0.01 ? -1 : 0));
+    
+    // Trim history
+    while (history.positions.length > history.maxSamples) {
+      history.positions.shift();
+      history.velocities.shift();
+      history.timestamps.shift();
+      history.directions.shift();
+    }
+    
+    // Extract fingerprint and generate DNA
+    const fingerprint = extractFingerprint();
+    const dna = generateFlowerDNA(fingerprint);
+    
+    // Clear with trail
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.07)';
+    ctx.fillRect(0, 0, W, H);
+    
+    if (dna) {
+      // Background glow
+      const bgGrad = ctx.createRadialGradient(CX, CY, 0, CX, CY, Math.max(W, H) * 0.5);
+      bgGrad.addColorStop(0, hsl(dna.primaryHue, dna.saturation * 0.4, 0.12, 0.2));
+      bgGrad.addColorStop(0.5, hsl(dna.primaryHue, dna.saturation * 0.2, 0.06, 0.1));
+      bgGrad.addColorStop(1, 'transparent');
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, W, H);
+      
+      // Draw flower layers back to front
+      for (let layer = dna.petalLayers - 1; layer >= 0; layer--) {
+        const petalsInLayer = dna.petalCount + layer * 2;
+        for (let p = 0; p < petalsInLayer; p++) {
+          drawPetal(dna, layer, p, petalsInLayer, time);
+        }
+      }
+      
+      // Draw center
+      drawCenter(dna, time);
+      
+      // Update UI
+      updateUI(fingerprint, dna);
+    }
+    
+    requestAnimationFrame(render);
+  }
+  
+  function updateUI(fp, dna) {
+    if (!fp || !dna) return;
+    
+    const vel = Math.abs(velocity);
+    
+    document.getElementById('mVelocity').textContent = vel.toFixed(2);
+    document.getElementById('mEntropy').textContent = (fp.directionChanges / 20).toFixed(2);
+    document.getElementById('mComplexity').textContent = (dna.centerComplexity / 15).toFixed(2);
+    document.getElementById('mVariance').textContent = fp.variance.toFixed(2);
+    
+    document.getElementById('fVelocity').style.width = Math.min(100, vel * 100) + '%';
+    document.getElementById('fEntropy').style.width = Math.min(100, fp.directionChanges * 3) + '%';
+    document.getElementById('fComplexity').style.width = Math.min(100, dna.centerComplexity * 5) + '%';
+    document.getElementById('fVariance').style.width = Math.min(100, fp.variance * 100) + '%';
+    
+    // Generate unique hash from DNA
+    let hash = 0;
+    const vals = [dna.petalCount, dna.petalLayers, dna.primaryHue, dna.secondaryHue, 
+                  dna.veinDensity, dna.centerComplexity, dna.mod1, dna.mod2];
+    for (let i = 0; i < vals.length; i++) {
+      hash = ((hash << 5) - hash + Math.floor(vals[i] * 255)) | 0;
+    }
+    
+    document.getElementById('genomeHash').textContent = '0x' + Math.abs(hash).toString(16).padStart(16, '0').toUpperCase().slice(0, 16);
+    document.getElementById('speciesCode').textContent = 'FP-' + Math.abs(hash % 1000000).toString().padStart(6, '0');
+    document.getElementById('morphType').textContent = 'FINGERPRINT BLOOM';
+    
+    // Update parameter cells with DNA visualization
+    const dnaVals = [dna.petalCount/10, dna.petalLayers/6, dna.petalLength, dna.petalWidth,
+                     dna.primaryHue, dna.secondaryHue, dna.saturation, dna.veinDensity/70,
+                     dna.centerSize, dna.mod1, dna.mod2, dna.mod3, dna.mod4, dna.mod5,
+                     dna.petalCurvature, dna.petalPointedness, dna.breatheAmount*20, dna.swayAmount];
+    
+    for (let i = 0; i < 18; i++) {
+      const cell = document.getElementById('paramCell' + i);
+      if (cell) {
+        const val = dnaVals[i] || 0;
+        cell.style.background = hsl(dna.primaryHue + val * 0.2, 0.5, 0.2 + val * 0.4, 0.7);
+      }
+    }
+    
+    document.getElementById('statusElements').textContent = history.positions.length;
+    
+    // Update wave visualization
+    const pos = history.positions;
+    waveBars.forEach((bar, i) => {
+      const idx = Math.floor((i / waveBars.length) * pos.length);
+      const val = pos[idx] !== undefined ? pos[idx] : 0.5;
+      bar.style.height = (3 + val * 13) + 'px';
+      bar.style.background = hsl(dna.primaryHue + val * 0.1, 0.5, 0.4, 0.5);
+    });
+  }
+  
+  // ========================================
+  // PUBLIC API - Called by slider
+  // ========================================
+  
+  window.updateFlowerFromSlider = function(value) {
+    let v = value;
+    if (value > 1) v = value / 100;
+    targetValue = Math.max(0, Math.min(1, v));
+  };
+  
+  window.updateVizFromSlider = window.updateFlowerFromSlider;
+  
+  // Start rendering
+  render();
+})();
+</script>
+</body>
+</html>
